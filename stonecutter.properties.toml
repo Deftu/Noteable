@@ -52,3 +52,8 @@ mod.mc_releases = ["26.2"]
 ["26.3"]
 mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
+
+["26.4"]
+mod.mc_compat = "~26.4"
+mod.mc_releases = ["26.4"]
+deps.oneconfig = "1.11.2"
