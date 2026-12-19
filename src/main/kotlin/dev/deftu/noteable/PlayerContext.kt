@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 //? if <1.9 {
-/*import net.minecraft.util.math.BlockPos
+/*import net.minecraft.core.BlockPos
 import kotlin.math.floor
 *///?}
 
@@ -26,7 +26,7 @@ object PlayerContext {
     fun dimension(): String? {
         val mc = Minecraft.getInstance()
         //? if <1.9 {
-        /*val name = mc.world?.dimension?.name ?: return null
+        /*val name = mc.level?.dimension?.name ?: return null
         return name.replaceFirstChar { it.uppercase() }
         *///?} else {
         val level = mc.level ?: return null
@@ -45,7 +45,7 @@ object PlayerContext {
         val mc = Minecraft.getInstance()
         val player = mc.player ?: return null
         //? if <1.9 {
-        /*val world = mc.world ?: return null
+        /*val world = mc.level ?: return null
         return world.getBiome(BlockPos(player.x, player.y, player.z))?.name
         *///?} else {
         val level = mc.level ?: return null
@@ -67,8 +67,8 @@ object PlayerContext {
     fun place(): String? {
         val mc = Minecraft.getInstance()
         //? if <1.9 {
-        /*mc.server?.worldName?.let { return "World: $it" }
-        return mc.currentServerEntry?.ip?.let { "Server: $it" }
+        /*mc.singleplayerServer?.worldName?.let { return "World: $it" }
+        return mc.currentServer?.ip?.let { "Server: $it" }
         *///?} else {
         mc.singleplayerServer?.worldData?.levelName?.let { return "World: $it" }
         return mc.currentServer?.ip?.let { "Server: $it" }

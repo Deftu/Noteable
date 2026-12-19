@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class, ExperimentalLayoutApi::class)
 
 package dev.deftu.noteable.gui
 
@@ -37,23 +37,24 @@ import dev.deftu.noteable.PlayerContext
 import dev.deftu.noteable.note.Note
 import dev.deftu.noteable.note.NoteLibrary
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.ArmedConfirmButton
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.Divider
-import org.polyfrost.oneconfig.api.ui.v1.components.FieldState
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.ScrollContainer
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.TooltipPlacement
-import org.polyfrost.oneconfig.api.ui.v1.components.fieldFrame
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberInteractionSource
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.ArmedConfirmButton
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.Divider
+import org.polyfrost.design.ui.components.FieldState
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.ScrollContainer
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.TooltipPlacement
+import org.polyfrost.design.ui.components.fieldFrame
+import org.polyfrost.design.ui.components.rememberInteractionSource
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 
 internal val EDITOR_WIDTH = 360.dp
 
@@ -92,13 +93,13 @@ private val LOCATION = Insertion("copy-plus", "Full location", "Join a world to 
 @Composable
 internal fun Modifier.editorFrame(): Modifier {
     return fillMaxSize()
-        .padding(bottom = OneConfigTheme.current.spacing.xxl)
+        .padding(bottom = PolyTheme.current.spacing.xxl)
         .themedSurface(SurfaceKind.Card)
 }
 
 @Composable
 internal fun EditorPane(note: Note, pinned: Boolean, onClose: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     var title by remember(note.uuid) { mutableStateOf(note.title) }
     var content by remember(note.uuid) { mutableStateOf(TextFieldValue(note.content, TextRange(note.content.length))) }
     var pickingIcon by remember(note.uuid) { mutableStateOf(false) }
@@ -148,7 +149,7 @@ internal fun EditorPane(note: Note, pinned: Boolean, onClose: () -> Unit) {
                 IconButton("close", "Close", onClose, size = ControlSize.Compact)
             }
             Row(Modifier.padding(start = ControlSize.Regular.height + spacing.m), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
-                Text("Edited ${editedLabel(note.updatedAt)}", Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption)
+                Text("Edited ${editedLabel(note.updatedAt)}", Modifier, theme.textColorSecondary, PolyTheme.typography.caption)
                 if (pinned) Badge("Pinned")
             }
         }
@@ -180,9 +181,9 @@ internal fun EditorPane(note: Note, pinned: Boolean, onClose: () -> Unit) {
         key(note.uuid) {
             ContentEditor(
                 content,
-                Modifier.weight(1f).fillMaxWidth().padding(spacing.l),
                 onChange = ::setContent,
                 onInsert = ::insert,
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(spacing.l),
             )
         }
 
@@ -196,11 +197,11 @@ internal fun EditorPane(note: Note, pinned: Boolean, onClose: () -> Unit) {
 @Composable
 private fun ContentEditor(
     value: TextFieldValue,
-    modifier: Modifier,
     onChange: (TextFieldValue) -> Unit,
     onInsert: (Insertion) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val interaction = rememberInteractionSource()
     val focused by interaction.collectIsFocusedAsState()
@@ -243,7 +244,7 @@ private fun ContentEditor(
         Row(Modifier.fillMaxWidth().padding(horizontal = spacing.l, vertical = spacing.s)) {
             Spacer(Modifier.weight(1f))
             val lines = if (value.text.isEmpty()) 0 else value.text.count { it == '\n' } + 1
-            Text("${plural(lines, "line")} · ${plural(value.text.length, "character")}", Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption)
+            Text("${plural(lines, "line")} · ${plural(value.text.length, "character")}", Modifier, theme.textColorSecondary, PolyTheme.typography.caption)
         }
     }
 }
@@ -255,13 +256,13 @@ private fun ToolbarButton(insertion: Insertion, onInsert: (Insertion) -> Unit) {
 
 @Composable
 private fun ToolbarSeparator() {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Divider(Modifier.padding(horizontal = spacing.xxs, vertical = spacing.s).height(16.dp), vertical = true)
 }
 
 @Composable
 private fun EditorFooter(note: Note, pinned: Boolean, onClose: () -> Unit) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Row(
         Modifier.fillMaxWidth().padding(horizontal = spacing.l, vertical = spacing.l),
         verticalAlignment = Alignment.CenterVertically,

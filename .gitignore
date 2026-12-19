@@ -33,3 +33,5 @@ run
 Thumbs.db
 # kotlin
 .kotlin
+
+/versions/

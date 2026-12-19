@@ -66,7 +66,7 @@ object NoteLibrary {
         val all = all()
         all.firstOrNull { it.title.equals(trimmed, ignoreCase = true) }?.let { return it }
         if (trimmed.length < MIN_PREFIX) return null
-        return all.filter { it.uuid.toString().startsWith(trimmed, ignoreCase = true) }.singleOrNull()
+        return all.singleOrNull { it.uuid.toString().startsWith(trimmed, ignoreCase = true) }
     }
 
     fun create(title: String = "", content: String = ""): Note {

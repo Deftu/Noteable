@@ -66,7 +66,7 @@ object NoteHuds {
             hud
         }.onFailure {
             Noteable.LOGGER.error("Failed to add a HUD for note {}", note.uuid, it)
-            added?.let { hud -> runCatching { HudManager.removeHud(hud, delete = true) } }
+            added?.let { hud -> val _ = runCatching { HudManager.removeHud(hud, delete = true) } }
             HudManager.invalidate()
         }.getOrNull()
     }

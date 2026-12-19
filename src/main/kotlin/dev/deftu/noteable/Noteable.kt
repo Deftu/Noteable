@@ -17,8 +17,8 @@ import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPages
 
 object Noteable : ClientModInitializer {
-    const val NAME = "@MOD_NAME@"
-    const val ID = "@MOD_ID@"
+    const val NAME = "Noteable"
+    const val ID = "noteable"
     const val ICON = "/assets/noteable/noteable.svg"
 
     @JvmField
@@ -37,29 +37,51 @@ object Noteable : ClientModInitializer {
 
     private fun command(name: String): LiteralArgumentBuilder<*> {
         fun withNote(action: String, run: (Note) -> Unit) = CommandManager.literal(action)
-            .then(CommandManager.argument("note", StringArgumentType.greedyString()).executes { ctx ->
-                val note = NoteLibrary.find(StringArgumentType.getString(ctx, "note"))
-                if (note == null) {
-                    NoteActions.notifyError("Note not found", "No note matches that name or id.")
-                    0
-                } else {
-                    run(note)
-                    1
+            .then(
+                CommandManager.argument("note", StringArgumentType.greedyString()).executes { ctx ->
+                    val note = NoteLibrary.find(StringArgumentType.getString(ctx, "note"))
+                    if (note == null) {
+                        NoteActions.notifyError("Note not found", "No note matches that name or id.")
+                        0
+                    } else {
+                        run(note)
+                        1
+                    }
                 }
-            })
+            )
 
         fun title(ctx: CommandContext<*>) = StringArgumentType.getString(ctx, "title")
 
         return CommandManager.literal(name)
-            .executes { NoteActions.openNotes(); 1 }
-            .then(CommandManager.literal("new")
-                .executes { NoteActions.openNotes(NoteActions.create()); 1 }
-                .then(CommandManager.argument("title", StringArgumentType.greedyString()).executes { ctx ->
-                    NoteActions.announceCreated(NoteActions.create(title(ctx)))
+            .executes {
+                NoteActions.openNotes()
+                1
+            }
+            .then(
+                CommandManager.literal("new")
+                    .executes {
+                        NoteActions.openNotes(NoteActions.create())
+                        1
+                    }
+                    .then(
+                        CommandManager.argument("title", StringArgumentType.greedyString()).executes { ctx ->
+                            NoteActions.announceCreated(NoteActions.create(title(ctx)))
+                            1
+                        }
+                    )
+            )
+            .then(
+                CommandManager.literal("list").executes {
+                    NoteActions.sendList()
                     1
-                }))
-            .then(CommandManager.literal("list").executes { NoteActions.sendList(); 1 })
-            .then(CommandManager.literal("folder").executes { NoteActions.openFolder(); 1 })
+                }
+            )
+            .then(
+                CommandManager.literal("folder").executes {
+                    NoteActions.openFolder()
+                    1
+                }
+            )
             .then(withNote("open") { NoteActions.openNotes(it) })
             .then(withNote("pin") { NoteActions.setPinned(it, !NoteHuds.isPinned(it)) })
             .then(withNote("copy") { NoteActions.copy(it) })
