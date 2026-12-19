@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.noteable.gui
 
@@ -42,33 +42,35 @@ import org.polyfrost.compose.host.controller.isFromController
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.Card
-import org.polyfrost.oneconfig.api.ui.v1.components.CardGrid
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.Confirm
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.EmptyState
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.MasterDetailLayout
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuAction
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuEntry
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuSeparator
-import org.polyfrost.oneconfig.api.ui.v1.components.RadioGroup
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.contextMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.controllerShortcut
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.UiText
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.Card
+import org.polyfrost.design.ui.components.CardGrid
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.Confirm
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.EmptyState
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.MasterDetailLayout
+import org.polyfrost.design.ui.components.MenuAction
+import org.polyfrost.design.ui.components.MenuEntry
+import org.polyfrost.design.ui.components.MenuSeparator
+import org.polyfrost.design.ui.components.RadioGroup
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.contextMenu
+import org.polyfrost.design.ui.components.controllerShortcut
+import org.polyfrost.design.ui.components.themedSurface
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPage
 import org.polyfrost.oneconfig.api.ui.v1.page.PageGroup
 import org.polyfrost.oneconfig.api.ui.v1.page.PageText
-import org.polyfrost.oneconfig.api.ui.v1.page.currentPageSearchQuery
+import org.polyfrost.oneconfig.api.ui.v1.page.currentPageSearchQueryOrNull
 import org.polyfrost.oneconfig.api.ui.v1.page.resolve
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
+import org.polyfrost.design.ui.theme.PolyTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -78,7 +80,6 @@ import java.util.UUID
 
 private val CARD_MIN_WIDTH = 220.dp
 private val CARD_HEIGHT = 116.dp
-
 
 object NotesPage : OneConfigPage(
     "noteable:notes",
@@ -110,12 +111,12 @@ object NotesPage : OneConfigPage(
 }
 
 private object NoteText {
-    val OPEN = PageText.translatable("noteable.menu.open", "Open")
-    val PIN = PageText.translatable("noteable.menu.pin", "Pin to HUD")
-    val UNPIN = PageText.translatable("noteable.menu.unpin", "Unpin")
-    val COPY = PageText.translatable("noteable.menu.copy", "Copy")
-    val DUPLICATE = PageText.translatable("noteable.menu.duplicate", "Duplicate")
-    val DELETE = PageText.translatable("noteable.menu.delete", "Delete")
+    val OPEN = UiText.translatable("noteable.menu.open", "Open")
+    val PIN = UiText.translatable("noteable.menu.pin", "Pin to HUD")
+    val UNPIN = UiText.translatable("noteable.menu.unpin", "Unpin")
+    val COPY = UiText.translatable("noteable.menu.copy", "Copy")
+    val DUPLICATE = UiText.translatable("noteable.menu.duplicate", "Duplicate")
+    val DELETE = UiText.translatable("noteable.menu.delete", "Delete")
     val DELETE_TITLE = PageText.translatable("noteable.delete.title", "Delete note?")
     val DELETE_TEXT = PageText.translatable("noteable.delete.text", "This can't be undone.")
     val DELETE_CONFIRM = PageText.translatable("noteable.delete.confirm", "Delete note")
@@ -130,10 +131,10 @@ private enum class NoteFilter(val label: String) {
 
 @Composable
 private fun NotesScreen() {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val revision = NoteLibrary.revision
     var filter by remember { mutableStateOf(NoteFilter.ALL) }
-    val query = currentPageSearchQuery.trim()
+    val query = currentPageSearchQueryOrNull.orEmpty().trim()
 
     val hudRevision = NoteHuds.revision
     val all = remember(revision) { NoteLibrary.all() }
@@ -160,7 +161,7 @@ private fun NotesScreen() {
         val index = shown.indexOfFirst { it.uuid == uuid }
         if (index >= 0) {
             if (gridState.layoutInfo.visibleItemsInfo.none { it.index == index }) gridState.scrollToItem(index)
-            runCatching { cardFocus.requestFocus() }
+            val _ = runCatching { cardFocus.requestFocus() }
         }
         restoring = null
     }
@@ -179,7 +180,7 @@ private fun NotesScreen() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
             for (option in NoteFilter.entries) Chip(option.label, filter == option, { filter = option })
             Spacer(Modifier.weight(1f))
-            Text(countLabel(shown.size, all.size), Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+            Text(countLabel(shown.size, all.size), Modifier, theme.textColorSecondary, PolyTheme.typography.small)
             IconButton("folder", "Open notes folder", NoteActions::openFolder)
             TextButton("New note", "plus", { NotesPage.selected = NoteActions.create().uuid }, style = ControlStyle.Primary)
         }
@@ -190,11 +191,13 @@ private fun NotesScreen() {
             list = {
                 when {
                     all.isEmpty() -> EmptyState("No notes yet. Create one with New note.", Modifier.fillMaxSize(), icon = Noteable.ICON)
+
                     shown.isEmpty() -> EmptyState(
                         if (filter == NoteFilter.PINNED && query.isEmpty()) "No notes are pinned to your HUD." else "No notes match that search.",
                         Modifier.fillMaxSize(),
                         icon = Noteable.ICON,
                     )
+
                     else -> NoteGrid(shown, pinned, selected?.uuid, gridState, restoring, cardFocus) {
                         NotesPage.selected = if (NotesPage.selected == it.uuid) null else it.uuid
                     }
@@ -230,8 +233,8 @@ private fun NoteGrid(
 
 @Composable
 private fun NoteCard(note: Note, pinned: Boolean, selected: Boolean, focus: FocusRequester?, onClick: () -> Unit) {
-    val theme = OneConfigTheme.current
-    val typography = OneConfigTheme.typography
+    val theme = PolyTheme.current
+    val typography = PolyTheme.typography
     val deleteTitle = NoteText.DELETE_TITLE.resolve()
     val deleteText = NoteText.DELETE_TEXT.resolve()
     val deleteConfirm = NoteText.DELETE_CONFIRM.resolve()
@@ -292,15 +295,15 @@ private fun EditorPlaceholder(hasNotes: Boolean) {
 
 /** The config page's list of pinned notes */
 @Composable
-fun PinnedNotesList() {
-    val theme = OneConfigTheme.current
+fun PinnedNotesList(modifier: Modifier = Modifier) {
+    val theme = PolyTheme.current
     val revision = NoteHuds.revision
     val pinned = remember(revision) { NoteHuds.pinnedNotes() }
     val spacing = theme.spacing
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         if (pinned.isEmpty()) {
-            Text(NoteText.NO_PINNED.resolve(), Modifier.padding(vertical = spacing.xs), theme.textColorSecondary, OneConfigTheme.typography.small)
+            Text(NoteText.NO_PINNED.resolve(), Modifier.padding(vertical = spacing.xs), theme.textColorSecondary, PolyTheme.typography.small)
         }
         for (note in pinned) {
             Row(
@@ -308,7 +311,7 @@ fun PinnedNotesList() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.s),
             ) {
-                Text(note.displayTitle, Modifier.weight(1f), theme.textColor, OneConfigTheme.typography.label, 1, TextOverflow.Ellipsis)
+                Text(note.displayTitle, Modifier.weight(1f), theme.textColor, PolyTheme.typography.label, 1, TextOverflow.Ellipsis)
                 TextButton("Edit", { NoteActions.openNotes(note) }, size = ControlSize.Compact)
                 TextButton("Unpin", { NoteActions.setPinned(note, false) }, size = ControlSize.Compact)
             }
@@ -319,30 +322,30 @@ fun PinnedNotesList() {
 
 /** The note picker shown in a [NoteHud]'s settings */
 @Composable
-fun NotePicker(prop: Property<*>) {
-    val theme = OneConfigTheme.current
+fun NotePicker(prop: Property<*>, modifier: Modifier = Modifier) {
+    val theme = PolyTheme.current
     val revision = NoteLibrary.revision
     val notes = remember(revision) { NoteLibrary.all() }
     // Read every recomposition: the HUD's note can change from elsewhere, such as when the HUD is duplicated
     val current = (prop.get() as? String).orEmpty()
 
     if (notes.isEmpty()) {
-        Text(NoteText.NO_NOTES_TO_PICK.resolve(), Modifier.padding(vertical = theme.spacing.xs), theme.textColorSecondary, OneConfigTheme.typography.small)
+        Text(NoteText.NO_NOTES_TO_PICK.resolve(), modifier.padding(vertical = theme.spacing.xs), theme.textColorSecondary, PolyTheme.typography.small)
         return
     }
     RadioGroup<Note?>(
         notes.firstOrNull { it.uuid.toString() == current },
         notes,
         { note ->
+            // The picker is only ever added to the note ID option, which holds a string.
             @Suppress("UNCHECKED_CAST")
             if (note != null) (prop as Property<String>).set(note.uuid.toString())
         },
-        Modifier.fillMaxWidth(),
+        modifier.fillMaxWidth(),
         label = { it?.displayTitle.orEmpty() },
         fillWidth = true,
     )
 }
-
 
 private val ZONE: ZoneId get() = ZoneId.systemDefault()
 private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)

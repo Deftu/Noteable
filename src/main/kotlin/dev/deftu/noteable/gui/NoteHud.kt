@@ -114,12 +114,15 @@ class NoteHud : Hud("note.json", "Note", Category.INFO) {
     override fun addCallbacks(tree: Tree) {
         // Config.addCallback looks the option up on this HUD's tree, which make() only assigns after this runs
         for (option in arrayOf("noteId", "showIcon", "showTitle", "showContent", "titleDivider", "wrapLength")) {
+            // The callback ignores the value, so the option's type doesn't matter.
             @Suppress("UNCHECKED_CAST")
-            (tree.getProp(option) as? Property<Any?>)?.addCallback(Predicate {
-                optionsRevision.intValue++
-                if (option == "noteId") NoteHuds.notePicked()
-                false
-            })
+            (tree.getProp(option) as? Property<Any?>)?.addCallback(
+                Predicate {
+                    optionsRevision.intValue++
+                    if (option == "noteId") NoteHuds.notePicked()
+                    false
+                }
+            )
         }
     }
 
@@ -148,10 +151,12 @@ class NoteHud : Hud("note.json", "Note", Category.INFO) {
                 title = if (showTitle) note.displayTitle else null
                 blocks = if (showContent) NoteBlocks.parse(note.content) else emptyList()
             }
+
             !isReal -> {
                 title = "Sticky note"
                 blocks = PREVIEW
             }
+
             else -> {
                 title = if (noteId.isBlank()) "Pick a note in this HUD's settings." else "This note was deleted."
                 blocks = emptyList()
@@ -213,8 +218,11 @@ class NoteHud : Hud("note.json", "Note", Category.INFO) {
                         for (block in blocks) {
                             when (block) {
                                 is NoteBlock.Text -> Lines(block.text, color, minecraft)
+
                                 is NoteBlock.Blank -> NodeSpacer(height = lineHeight / 2f)
+
                                 is NoteBlock.Divider -> Rule(rule, scale, ruleWidth)
+
                                 is NoteBlock.Bullet -> NodeRow(MARKER_GAP * scale) {
                                     NodeCanvas(PolyModifier.size(BULLET_WIDTH * scale, lineHeight)) { x, y, w, h ->
                                         val dot = BULLET_DOT * scale
@@ -222,6 +230,7 @@ class NoteHud : Hud("note.json", "Note", Category.INFO) {
                                     }
                                     Lines(block.text, color, minecraft)
                                 }
+
                                 is NoteBlock.Check -> NodeRow(MARKER_GAP * scale) {
                                     NodeCanvas(PolyModifier.size(lineHeight, lineHeight), live = true) { x, y, w, h ->
                                         val box = CHECK_BOX * scale
@@ -334,8 +343,13 @@ class NoteHud : Hud("note.json", "Note", Category.INFO) {
                     }
                     current = when {
                         current.isEmpty() -> rest
+
                         current.length + 1 + rest.length <= length -> "$current $rest"
-                        else -> { out.add(current); rest }
+
+                        else -> {
+                            out.add(current)
+                            rest
+                        }
                     }
                 }
                 out.add(current)

@@ -1,14 +1,14 @@
 package dev.deftu.noteable.note
 
 /** A note's content split into the pieces the HUD draws differently */
-sealed class NoteBlock {
-    data class Text(val text: String) : NoteBlock()
-    data class Bullet(val text: String) : NoteBlock()
+sealed interface NoteBlock {
+    data class Text(val text: String) : NoteBlock
+    data class Bullet(val text: String) : NoteBlock
 
     /** [line] is the checklist's line in the note's content, used to toggle it */
-    data class Check(val text: String, val checked: Boolean, val line: Int) : NoteBlock()
-    object Divider : NoteBlock()
-    object Blank : NoteBlock()
+    data class Check(val text: String, val checked: Boolean, val line: Int) : NoteBlock
+    object Divider : NoteBlock
+    object Blank : NoteBlock
 }
 
 object NoteBlocks {

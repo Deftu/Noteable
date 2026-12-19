@@ -35,7 +35,7 @@ Yep. Each note is its own file in `config/Noteable`, and everything is still the
 
 ## What versions does it support?
 
-Minecraft 1.21.1 to 26.3 on Fabric, and 1.8.9 on Ornithe.
+Minecraft 1.21.1, 1.21.11 and 26.1 to 26.4 on Fabric, and 1.8.9 on Ornithe.
 
 ---
 
