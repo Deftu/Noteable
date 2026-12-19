@@ -5,7 +5,7 @@ mod.version = "3.3.0"
 mod.description = "Create notes in game and pin them to your HUD."
 
 deps.fabric_loader = "0.19.3"
-deps.oneconfig = "1.10.0"
+deps.oneconfig = "1.12.1"
 
 loomx.loom_version = "1.19-SNAPSHOT"
 
@@ -56,4 +56,4 @@ mod.mc_releases = ["26.3"]
 ["26.4"]
 mod.mc_compat = "~26.4"
 mod.mc_releases = ["26.4"]
-deps.oneconfig = "1.11.2"
+deps.oneconfig = "1.12.1"
