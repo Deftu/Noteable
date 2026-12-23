@@ -8,6 +8,7 @@ deps.oneconfig = "1.12.1"
 
 publish.modrinth = "8CZovXCd"
 publish.curseforge = "690080"
+publish.github = "Deftu/Noteable"
 
 ["26.4"]
 deps.minecraft = "26.4.1"
