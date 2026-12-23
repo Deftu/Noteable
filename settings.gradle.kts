@@ -1,10 +1,7 @@
 pluginManagement {
     repositories {
-        val local = mavenLocal()
-        val polyfrostReleases = maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" }
-        val polyfrostSnapshots = maven("https://repo.polyfrost.org/snapshots") { name = "PolyfrostSnapshots" }
         exclusiveContent {
-            forRepositories(local, polyfrostReleases, polyfrostSnapshots)
+            forRepository { maven("https://repo.polyfrost.org/releases") { name = "PolyfrostReleases" } }
             filter { includeGroupAndSubgroups("org.polyfrost") }
         }
         exclusiveContent {
@@ -43,7 +40,7 @@ pluginManagement {
 }
 
 plugins {
-    id("org.polyfrost.mod.settings") version "0.1.0-SNAPSHOT"
+    id("org.polyfrost.mod.settings") version "0.1.+"
 }
 
 polyfrost {
