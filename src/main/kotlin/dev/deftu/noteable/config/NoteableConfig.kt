@@ -52,7 +52,7 @@ object NoteableConfig : KtConfig("noteable.json", Noteable.NAME, Category.QOL, N
         description = "Get help or suggest features.",
         category = SUPPORT,
         subcategory = SUPPORT,
-    ) { DesktopHelper.browse(URI("https://go.deftu.dev/discord")) }
+    ) { DesktopHelper.browse(URI("https://discord.gg/ubpYRpUknB")) }
 
     val reportBug by button(
         name = "Report a bug",
