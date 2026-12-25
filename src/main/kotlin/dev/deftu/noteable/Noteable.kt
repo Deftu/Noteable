@@ -12,6 +12,7 @@ import dev.deftu.noteable.note.NoteLibrary
 import net.fabricmc.api.ClientModInitializer
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
+import org.polyfrost.oneconfig.api.commands.v1.ClientCommandSource
 import org.polyfrost.oneconfig.api.commands.v1.CommandManager
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPages
@@ -35,7 +36,7 @@ object Noteable : ClientModInitializer {
         CommandManager.register(command("notes"))
     }
 
-    private fun command(name: String): LiteralArgumentBuilder<*> {
+    private fun command(name: String): LiteralArgumentBuilder<ClientCommandSource> {
         fun withNote(action: String, run: (Note) -> Unit) = CommandManager.literal(action)
             .then(
                 CommandManager.argument("note", StringArgumentType.greedyString()).executes { ctx ->
