@@ -1,7 +1,7 @@
 mod.id = "noteable"
 mod.name = "Noteable"
 mod.group = "dev.deftu"
-mod.version = "3.5.0"
+mod.version = "3.5.1"
 mod.description = "Create notes in game and pin them to your HUD."
 
 deps.oneconfig = "1.12.1"
